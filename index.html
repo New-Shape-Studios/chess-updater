@@ -32,6 +32,19 @@
   figure img { display: block; width: 100%; height: auto; border-radius: 8px; }
   .shots figure:last-child { grid-column: 1 / -1; width: 100%; max-width: 48rem; justify-self: center; }
   footer { margin-top: 1rem; font-size: .85rem; }
+  /* the screenshot viewer */
+  #viewer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0;
+            border: 0; background: rgba(6, 12, 30, .94); }
+  #viewer::backdrop { background: transparent; }
+  #viewer img { position: absolute; inset: 4rem .5rem 5rem; margin: auto; max-width: calc(100% - 1rem);
+                max-height: calc(100% - 9rem); border-radius: 8px; }
+  #viewer button { position: absolute; min-width: 3rem; height: 3rem; padding: 0 1rem; border: 1px solid #b08a3c;
+                   border-radius: 8px; color: #0d1733; background: linear-gradient(#fbfdff, #c9dcfb); cursor: pointer;
+                   font: 600 1.25rem Cinzel, Georgia, serif; }
+  #viewer .close { top: .5rem; right: .5rem; }
+  #viewer .prev { bottom: 1rem; left: 1rem; }
+  #viewer .next { bottom: 1rem; right: 1rem; }
+  #count { position: absolute; bottom: 1.6rem; left: 0; right: 0; text-align: center; color: #e8f2ff; pointer-events: none; }
 </style>
 <div class="wrap">
   <h1>Chess+</h1>
@@ -55,7 +68,54 @@
   <footer class="panel">Icons from <a href="https://game-icons.net">game-icons.net</a> (CC BY 3.0). Some 3D models
     under CC BY, from Sketchfab authors.</footer>
 </div>
+<dialog id="viewer" aria-label="Screenshot">
+  <img alt="">
+  <span id="count"></span>
+  <button type="button" class="close">Close</button>
+  <button type="button" class="prev" aria-label="Previous screenshot">&#8249;</button>
+  <button type="button" class="next" aria-label="Next screenshot">&#8250;</button>
+</dialog>
 <script>
+  // Screenshots open over the page: arrows or a swipe step through them; Close, Esc, a click beside the picture or
+  // the browser's Back leaves. Without dialog support the links open the pictures as before
+  const viewer = document.getElementById("viewer"), shots = [...document.querySelectorAll(".shots a")];
+  if (viewer.showModal) {
+    const picture = viewer.querySelector("img");
+    let at = 0, pushed = false, downX = null, swiped = false;
+    const show = i => {
+      at = (i + shots.length) % shots.length;
+      picture.src = shots[at].href;
+      picture.alt = shots[at].querySelector("img").alt;
+      document.getElementById("count").textContent = (at + 1) + " / " + shots.length;
+    };
+    const leave = () => { if (pushed) history.back(); else viewer.close(); };
+    shots.forEach((a, i) => a.addEventListener("click", e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      show(i);
+      viewer.showModal();
+      history.pushState({ shot: true }, "");
+      pushed = true;
+    }));
+    addEventListener("popstate", () => { pushed = false; if (viewer.open) viewer.close(); });
+    viewer.addEventListener("cancel", e => { e.preventDefault(); leave(); });
+    viewer.addEventListener("close", () => shots[at].focus());
+    viewer.querySelector(".close").onclick = leave;
+    viewer.querySelector(".prev").onclick = () => show(at - 1);
+    viewer.querySelector(".next").onclick = () => show(at + 1);
+    viewer.addEventListener("click", e => { if (e.target === viewer && !swiped) leave(); });
+    viewer.addEventListener("keydown", e => {
+      if (e.key === "ArrowLeft") show(at - 1);
+      if (e.key === "ArrowRight") show(at + 1);
+    });
+    viewer.addEventListener("pointerdown", e => { downX = e.clientX; swiped = false; });
+    viewer.addEventListener("pointerup", e => {
+      if (downX !== null && Math.abs(e.clientX - downX) > 50) { swiped = true; show(at + (e.clientX < downX ? 1 : -1)); }
+      downX = null;
+    });
+    picture.draggable = false;
+    viewer.style.touchAction = "pan-y pinch-zoom";
+  }
   document.getElementById("copy").onclick = e =>
     navigator.clipboard.writeText("cowking").then(() => e.target.textContent = "Copied");
   fetch("version.json", { cache: "no-store" }).then(r => r.json())
