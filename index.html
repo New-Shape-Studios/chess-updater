@@ -3,24 +3,63 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chess+</title>
+<meta name="description" content="A chess roguelike deck-builder for Windows.">
+<meta property="og:title" content="Chess+">
+<meta property="og:description" content="A chess roguelike deck-builder for Windows.">
+<meta property="og:image" content="https://new-shape-studios.github.io/chess-updater/img/social.jpg">
+<link rel="icon" href="img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600&family=Cinzel:wght@600&display=swap">
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #5b8fd4; color: #1d2b45;
-         font: 16px/1.5 system-ui, sans-serif; }
-  main { max-width: 26rem; margin: 1rem; padding: 2rem; background: #eef4fd; border-radius: 12px; text-align: center; }
-  h1 { margin: 0; font: 600 3rem Georgia, serif; font-variant: small-caps; }
-  a { display: inline-block; padding: .6rem 1.5rem; border: 1px solid #5b7fbf; border-radius: 8px; color: inherit;
-      text-decoration: none; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: #0d1733; background: #7ea6f5 url(img/sky.jpg) center / cover fixed;
+         font: 500 17px/1.5 Barlow, system-ui, sans-serif; }
+  .wrap { max-width: 68rem; margin: 0 auto; padding: 1rem; }
+  .panel, figure { background: rgba(232, 242, 255, .92); border: 1px solid #8fa9d8; border-radius: 12px;
+                   box-shadow: 0 6px 18px rgba(20, 45, 100, .22); }
+  .hero { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 10px 30px rgba(20, 45, 100, .35); }
+  h1 { position: absolute; left: -999em; }
+  h2 { margin: 0 0 .5rem; font: 600 1.5rem Cinzel, Georgia, serif; }
+  .panel { padding: 1.25rem 1.5rem; margin-top: 1rem; text-align: center; }
+  .btn { display: inline-block; padding: .65rem 2rem; border: 1px solid #b08a3c; border-radius: 8px; color: inherit;
+         background: linear-gradient(#fbfdff, #c9dcfb); font: 600 1.25rem Cinzel, Georgia, serif; text-decoration: none;
+         cursor: pointer; }
+  .btn:hover { background: #fff; }
+  .pass { margin: .9rem 0 0; }
+  code { font-size: 1.15em; padding: .1em .5em; border-radius: 6px; background: #fff; }
+  #copy { font: inherit; padding: .1em .8em; border: 1px solid #8fa9d8; border-radius: 6px; background: #fff; cursor: pointer; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; margin-top: 1rem; }
+  figure { margin: 0; padding: .5rem; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  .shots figure:last-child { grid-column: 1 / -1; width: 100%; max-width: 48rem; justify-self: center; }
+  figcaption { padding-top: .4rem; text-align: center; }
+  footer { margin-top: 1rem; font-size: .85rem; }
 </style>
-<main>
+<div class="wrap">
   <h1>Chess+</h1>
-  <p>A chess roguelike deck-builder. Pick a class, cross the map, win matches bent by cards, relics and terrain.</p>
-  <p id="version"></p>
-  <a id="download" hidden>Download</a>
-</main>
+  <img class="hero" src="img/hero.jpg" alt="Chess+: a chess board on a tower in the sky" width="1680" height="720">
+  <section class="panel">
+    <p>A chess roguelike deck-builder. Pick a class, walk a branching map, win chess matches bent by cards, relics,
+       terrain and tiles.</p>
+    <a class="btn" href="https://spagoodlers.itch.io/chess">Get it on itch.io</a>
+    <p class="pass">Page password: <code>cowking</code> <button id="copy" type="button">Copy</button></p>
+    <p id="version">Windows</p>
+  </section>
+  <section class="shots">
+    <figure><a href="img/castle.jpg"><img src="img/castle.jpg" alt="Match on a castle board" loading="lazy" width="1280" height="720"></a><figcaption>Match on a castle board</figcaption></figure>
+    <figure><a href="img/fire.jpg"><img src="img/fire.jpg" alt="Match with fire on the board" loading="lazy" width="1280" height="720"></a><figcaption>Match with fire on the board</figcaption></figure>
+    <figure><a href="img/boss.jpg"><img src="img/boss.jpg" alt="Boss match" loading="lazy" width="1280" height="720"></a><figcaption>Boss match</figcaption></figure>
+    <figure><a href="img/boats.jpg"><img src="img/boats.jpg" alt="Match across water" loading="lazy" width="1280" height="720"></a><figcaption>Match across water</figcaption></figure>
+    <figure><a href="img/golf.jpg"><img src="img/golf.jpg" alt="Golf match" loading="lazy" width="1280" height="720"></a><figcaption>Golf match</figcaption></figure>
+    <figure><a href="img/map.jpg"><img src="img/map.jpg" alt="Run map" loading="lazy" width="1280" height="720"></a><figcaption>Run map</figcaption></figure>
+    <figure><a href="img/cards.jpg"><img src="img/cards.jpg" alt="Card collection" loading="lazy" width="1280" height="720"></a><figcaption>Card collection</figcaption></figure>
+  </section>
+  <footer class="panel">Icons from <a href="https://game-icons.net">game-icons.net</a> (CC BY 3.0). Some 3D models
+    under CC BY, from Sketchfab authors.</footer>
+</div>
 <script>
-  fetch("version.json", { cache: "no-store" }).then(r => r.json()).then(v => {
-    document.getElementById("version").textContent = "Latest version: " + v.latest + " (Windows)";
-    if (v.page) Object.assign(document.getElementById("download"), { href: v.page, hidden: false });
-  });
+  document.getElementById("copy").onclick = e =>
+    navigator.clipboard.writeText("cowking").then(() => e.target.textContent = "Copied");
+  fetch("version.json", { cache: "no-store" }).then(r => r.json())
+    .then(v => document.getElementById("version").textContent = "Version " + v.latest + " for Windows");
 </script>
 </html>
